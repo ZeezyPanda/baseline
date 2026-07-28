@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: baseline
+    runtime: node
+    plan: free
+    buildCommand: echo "no build step — static files and a dependency-free server"
+    startCommand: node server.js
+    envVars:
+      - key: NODE_VERSION
+        value: "20"

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Baseline — jawline &amp; breathing protocol</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#065B53">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Baseline">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/icons/icon-192.png">
+</head>
+<body><div class="app">
+  <header>
+    <div class="hrow">
+      <img class="brand-mark" id="brandMark" alt="Baseline">
+      <h1>Baseline</h1>
+      <span class="lbl" id="dayN"></span>
+    </div>
+    <span class="phase" id="phaseLine"></span>
+  </header>
+  <nav role="tablist">
+    <button role="tab" data-v="today" aria-selected="true">Today</button>
+    <button role="tab" data-v="train" aria-selected="false">Train</button>
+    <button role="tab" data-v="progress" aria-selected="false">Progress</button>
+    <button role="tab" data-v="photos" aria-selected="false">Photos</button>
+    <button role="tab" data-v="plan" aria-selected="false">Plan</button>
+  </nav>
+
+  <section id="v-today" class="pad">
+    <div class="card">
+      <div class="ring"><div id="ringBox"></div><div class="meta" id="ringMeta"></div></div>
+      <div><span class="lbl">12-week block</span><div class="tl" id="tl"></div></div>
+    </div>
+    <div class="grid4" id="stats"></div>
+    <div id="alerts"></div>
+    <div class="note" id="focus"></div>
+
+    <div class="card">
+      <span class="lbl acc">Posture check-in · all day</span>
+      <h3>Tongue up · lips sealed · teeth apart</h3>
+      <div id="postureDia"></div>
+      <p class="sub">Every cue that fires — unlocking your phone, sitting down, a sip of water — log one tap. Dozens of tiny reps rewire the default.</p>
+      <div class="grid2">
+        <button class="big fix" id="bFix"><span class="num" id="nFix">0</span><span class="cap">Had to correct</span><span class="hint">caught it open — fixed it</span></button>
+        <button class="big ok" id="bOk"><span class="num" id="nOk">0</span><span class="cap">Already correct</span><span class="hint">the habit is winning</span></button>
+      </div>
+      <p class="sub" id="ratioLine"></p>
+    </div>
+
+    <div class="card">
+      <span class="lbl acc">Control pause · best each morning</span>
+      <div class="row" style="justify-content:space-between">
+        <div><span class="v" style="font-family:var(--mono);font-size:1.5rem;color:var(--accent)" id="cpBest">—</span> <span class="sub" id="cpNote">no tests yet · expect ~1–2s gain a week</span></div>
+        <button class="primary" id="cpStart">Test now</button>
+      </div>
+      <div id="cpPanel" class="hide">
+        <p class="sub">Breathe in normally, breathe out normally, pinch your nose, start. Stop at the <strong>first definite urge to breathe</strong> — this is not a max breath hold. If you have to gasp at the end, you held too long.</p>
+        <div class="timer"><span class="t" id="cpT">0.0</span></div>
+        <div class="row"><button class="primary" id="cpGo">Start</button><button id="cpStop" disabled>Stop &amp; log</button><button class="ghost" id="cpCancel">Cancel</button></div>
+      </div>
+      <p class="sub">A consistency metric, not a diagnosis — it is useful because you compare it against your own past scores, not anyone else's.</p>
+    </div>
+
+    <div class="tasks" id="tasks"></div>
+
+    <div class="card">
+      <span class="lbl acc">Posture set · what you are aiming for</span>
+      <div id="postureImg"></div>
+      <p class="sub">Chin tucks, wall slides, screens at eye level. Head-forward posture drags the hyoid down and back, which flattens the jawline — the left photo is what it costs you.</p>
+    </div>
+
+    <div class="card">
+      <span class="lbl acc">Weigh in</span>
+      <p class="sub">Same time each morning, after the bathroom, before eating. The daily number bounces 2–3 lb on water alone — only the 7-day average means anything.</p>
+      <div class="row"><input type="number" id="wIn" step="0.1" placeholder="lb" inputmode="decimal"><button class="primary" id="wSave">Log weight</button><span class="sub" id="wMsg"></span></div>
+    </div>
+  </section>
+
+  <section id="v-train" class="pad hide">
+    <div class="card">
+      <span class="lbl acc">Guided session · ~9 minutes</span>
+      <h3>Myofunctional training</h3>
+      <p class="sub">Six exercises with timers. Real evidence for airway and sleep. <strong>Not proven to change jawline appearance</strong> — do it for your breathing.</p>
+      <div class="row"><button class="primary" id="sStart">Start session</button><span class="sub" id="sCount"></span></div>
+    </div>
+    <div class="card hide" id="sRun">
+      <span class="lbl acc" id="sStep"></span>
+      <div id="sDia"></div>
+      <div class="timer"><span class="exname" id="sName"></span><span class="t" id="sT">0:00</span></div>
+      <p class="sub" id="sDesc"></p>
+      <div class="bar"><i id="sBar"></i></div>
+      <div class="row"><button id="sPause">Pause</button><button id="sSkip">Skip</button><button class="ghost" id="sQuit">End session</button></div>
+    </div>
+    <div class="card" id="sList"></div>
+  </section>
+
+  <section id="v-progress" class="pad hide">
+    <div class="grid4" id="pStats"></div>
+    <div class="card">
+      <h3>Weight</h3>
+      <p class="sub">Faint dots are daily readings. The solid line is the 7-day average — that is the real signal. Dashed line is the 149 lb target.</p>
+      <canvas class="chart" id="wChart" height="200"></canvas>
+    </div>
+    <div class="card">
+      <h3>Posture ratio</h3>
+      <p class="sub">Share of check-ins where you were already correct. As the habit takes hold this climbs — that is the number that matters, not the raw count.</p>
+      <canvas class="chart" id="rChart" height="150"></canvas>
+    </div>
+    <div class="card">
+      <h3>Control pause</h3>
+      <canvas class="chart" id="cChart" height="150"></canvas>
+    </div>
+    <div class="card">
+      <h3>Consistency</h3>
+      <p class="sub">A day counts when you complete at least four of the six daily tasks. Last 8 weeks.</p>
+      <canvas class="chart" id="hChart" height="110"></canvas>
+    </div>
+    <div class="card hide" id="a2hs">
+      <span class="lbl acc">Put it on your home screen</span>
+      <p class="sub">In Safari, tap the <strong>Share</strong> button at the bottom, scroll down, and choose <strong>Add to Home Screen</strong>. It then opens fullscreen with its own icon, like an app.</p>
+      <p class="sub">One thing to know: your data lives in this browser. Opening it on another device starts an empty copy — use Export here and Restore there to move it.</p>
+      <button class="ghost" id="a2hsX">Got it</button>
+    </div>
+    <div class="card">
+      <h3>Backup</h3>
+      <p class="sub">Everything lives in this browser only. Clearing site data wipes it, and it does not follow you to another device. Export every few weeks.</p>
+      <div class="row"><button class="primary" id="exp">Export</button><label class="fbtn" for="imp">Restore</label><input type="file" id="imp" accept="application/json,.json"><button class="ghost" id="wipe">Reset all</button></div>
+      <p class="sub" id="ioMsg"></p>
+    </div>
+  </section>
+
+  <section id="v-photos" class="pad hide">
+    <div class="card">
+      <span class="lbl acc">Monthly photo</span>
+      <div id="tiltDia"></div>
+      <p class="sub">Same spot, same side window light, 6–8 feet back, 2× zoom, rear camera, lips closed. Head tilt is what ruins these — a raised chin fakes a sharper jaw and makes every measurement wrong.</p>
+      <div class="row"><label class="fbtn" for="pIn">Add photo</label><input type="file" id="pIn" accept="image/*"><span class="sub" id="pMsg"></span></div>
+    </div>
+    <div class="card">
+      <h3>Timeline</h3>
+      <p class="sub">Tap two photos to compare them.</p>
+      <div class="gallery" id="gallery"></div>
+      <p class="empty hide" id="gEmpty">No photos yet. Take your baseline today — you cannot compare against a photo you never took.</p>
+      <div id="cmpBox"></div>
+    </div>
+    <div class="card">
+      <h3>Profile measurement</h3>
+      <div id="lmDia"></div>
+      <p class="sub">Load a level side profile, tap ten landmarks, get the five angles that decide how a jawline reads.</p>
+      <div class="row"><label class="fbtn" for="mIn">Load photo</label><input type="file" id="mIn" accept="image/*"><button id="mUndo" disabled>Undo</button><button id="mReset" disabled>Restart</button></div>
+      <div class="note" id="mPrompt" hidden></div>
+      <div class="stage"><p class="empty" id="mEmpty">No photo loaded.</p><canvas id="an" hidden></canvas></div>
+    </div>
+    <div class="card hide" id="mResults">
+      <h3>Result</h3>
+      <div class="tblwrap"><table><thead><tr><th>Measure</th><th>Yours</th><th>Typical</th><th></th></tr></thead><tbody id="mRows"></tbody></table></div>
+      <div id="mVerdict"></div>
+      <div class="row"><button class="primary" id="mSave">Save to history</button><span class="sub" id="mMsg"></span></div>
+    </div>
+    <div class="card hide" id="mHistPanel">
+      <h3>Measurement history</h3>
+      <div class="tblwrap"><table><thead><tr><th>Date</th><th>CMA</th><th>MP</th><th>Gonial</th><th>Convex</th><th>Chin</th></tr></thead><tbody id="mHist"></tbody></table></div>
+      <p class="sub">Repeat runs differ by a couple of degrees from landmark placement alone. Treat anything under about 3° as noise.</p>
+    </div>
+  </section>
+
+  <section id="v-plan" class="pad hide">
+    <div class="card">
+      <h3>Sleep screening</h3>
+      <p class="sub">Do these once. They gate the night protocol below.</p>
+      <div class="row"><button class="primary" id="sbBtn">STOP-BANG</button><button class="primary" id="epBtn">Epworth</button></div>
+      <p class="sub" id="scoreLine"></p>
+    </div>
+    <div class="card hide" id="quizBox">
+      <h3 id="quizTitle"></h3>
+      <div id="quizBody"></div>
+      <div class="row"><button class="primary" id="quizDone">Save score</button><button class="ghost" id="quizCancel">Cancel</button></div>
+    </div>
+    <div class="alert locked" id="nightLock"></div>
+    <div class="card">
+      <h3>Appointments</h3>
+      <div class="tasks" id="appts"></div>
+    </div>
+    <details open><summary>Daily targets</summary><div class="bd"><ul>
+      <li><strong>2,200 calories</strong> — maintenance is about 2,600, so this loses roughly 0.8 lb a week.</li>
+      <li><strong>145g protein</strong> — the one that protects muscle while you lose fat.</li>
+      <li><strong>65g fat</strong>, minimum 50. <strong>260g carbs</strong> fills the rest. <strong>3 litres water.</strong></li>
+      <li><strong>Floors:</strong> never below 2,000 calories, never below 145 lb without reassessing.</li>
+    </ul></div></details>
+    <details><summary>Phase 1 — open the nose, weeks 1–4</summary><div class="bd"><ul>
+      <li>Saline rinse then nasal steroid spray, <strong>every day</strong>. Two weeks of continuous use before it works — most people quit on day four and call it a failure.</li>
+      <li>Aim the spray <strong>outward toward the same-side ear</strong>, not at the middle. Wrong angle is the usual reason it does nothing.</li>
+      <li>Daily antihistamine through allergy season.</li>
+      <li>Dust-mite covers, hot wash bedding weekly, no pets in the bedroom.</li>
+      <li>Still blocked after six weeks of doing it properly is an ENT question, not an allergy one.</li>
+    </ul></div></details>
+    <details><summary>Phase 2 — daytime lip seal, weeks 2–12</summary><div class="bd"><ul>
+      <li>Resting position: lips together, teeth slightly apart, tongue flat on the palate just behind the front teeth without touching them.</li>
+      <li>Log every check-in above. Boring, and it is the entire mechanism.</li>
+      <li>Nose-breathe on every walk. If you have to open your mouth, slow down.</li>
+      <li>Lip strength: hold a button between your lips against gentle pull, 3 × 30 seconds.</li>
+      <li>Expect 8–12 weeks before it holds without thinking.</li>
+    </ul></div></details>
+    <details><summary>Phase 4 — if it stalls</summary><div class="bd"><ul>
+      <li><strong>The lip test:</strong> close your lips gently. If your chin bunches and it takes visible effort, your teeth are physically blocking closure and practice will not fix it — that is an orthodontist question about incisor angle.</li>
+      <li>Myofunctional therapy supervision if the Train tab has not moved things by week 12.</li>
+      <li>Airway orthodontist: CBCT and MARPE candidacy. The window closes in your mid-twenties.</li>
+    </ul></div></details>
+    <details open><summary>What this does not fix</summary><div class="bd">
+      <div id="anatDia"></div>
+      <p class="sub">Hyoid position and gonial angle are inherited and set the ceiling. No diet, exercise, chewing, mewing or device changes them. Skip Kybella, CoolSculpting, chin filler, jaw trainers, hard gum, face yoga, and anything involving hitting your own face.</p>
+      <p class="sub">You are 18. Facial fat thins out on its own through the early twenties. That is free and has not happened yet.</p>
+    </div></details>
+  </section>
+
+  <footer>
+    <p>Saved in this browser only — nothing is uploaded, and it does not sync to other devices. Export a backup.</p>
+    <p>Calorie and macro figures are estimates from height, weight, age and training; adjust from real results after three weeks. Sprays, sleep studies and orthodontics go through an actual clinician.</p>
+  </footer>
+</div>
+
+
+<script src="app.js"></script>
+</body>
+</html>
