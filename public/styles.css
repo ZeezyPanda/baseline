@@ -180,6 +180,23 @@ li::marker{color:var(--accent)}
 .tl i.on{background:var(--accent)}
 .tl i.now{background:var(--ink)}
 
+.camstage{position:relative;width:100%;aspect-ratio:3/4;background:#000;border:1px solid var(--line);
+  border-radius:12px;overflow:hidden}
+.camstage video{width:100%;height:100%;object-fit:cover;display:block}
+.camstage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:.35}
+.camline{position:absolute;left:0;right:0;top:50%;height:1px;background:var(--accent);opacity:.55;pointer-events:none}
+.camline::before,.camline::after{content:"";position:absolute;top:-40px;bottom:-40px;width:1px;background:var(--accent);opacity:.35}
+.camline::before{left:33.3%} .camline::after{left:66.6%}
+input[type=range]{flex:1;min-width:90px;accent-color:var(--accent)}
+
+.quickrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:.4rem}
+.quickrow button{padding:.5rem .4rem;min-height:52px;font-size:.78rem;line-height:1.25;flex-direction:column;gap:2px}
+.quickrow button b{font-family:var(--mono);font-size:.9rem;color:var(--accent);font-weight:400}
+
+.cephrow{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.2rem}
+.cephrow .m{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:.5rem .7rem;flex:1 1 30%}
+.cephrow .m .k{font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:block}
+.cephrow .m .v{font-family:var(--mono);font-size:1.15rem;color:var(--ink);display:block;margin-top:.15rem}
 .hide{display:none!important}
 footer{padding:1.2rem 1rem 0;color:var(--muted);font-size:.78rem;display:flex;flex-direction:column;gap:.5rem;
   border-top:1px solid var(--line);margin-top:1.4rem;line-height:1.6}

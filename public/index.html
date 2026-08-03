@@ -66,7 +66,37 @@
       <p class="sub">A consistency metric, not a diagnosis — it is useful because you compare it against your own past scores, not anyone else's.</p>
     </div>
 
+    <div class="card">
+      <span class="lbl acc">Nasal spray · consecutive days</span>
+      <div class="row" style="justify-content:space-between;align-items:flex-end">
+        <div><span id="sprayN" style="font-family:var(--mono);font-size:2rem;color:var(--accent);line-height:1">0</span>
+          <span class="sub" id="sprayOf">of 14 needed</span></div>
+      </div>
+      <div class="bar"><i id="sprayBar"></i></div>
+      <p class="sub" id="sprayMsg"></p>
+      <div>
+        <span class="lbl">Nose today</span>
+        <div class="opts" id="congOpts"></div>
+      </div>
+    </div>
+
     <div class="tasks" id="tasks"></div>
+
+    <div class="card">
+      <span class="lbl acc">Protein · target 145g</span>
+      <div class="row" style="justify-content:space-between;align-items:flex-end">
+        <div><span id="protN" style="font-family:var(--mono);font-size:2rem;color:var(--accent);line-height:1">0</span>
+          <span class="sub">g today</span></div>
+        <button class="ghost" id="protUndo">Undo</button>
+      </div>
+      <div class="bar"><i id="protBar"></i></div>
+      <div class="quickrow" id="protQuick"></div>
+      <div class="row">
+        <input type="number" id="protIn" step="1" placeholder="grams" inputmode="numeric">
+        <button class="primary" id="protAdd">Add</button>
+        <span class="sub" id="protMsg"></span>
+      </div>
+    </div>
 
     <div class="card">
       <span class="lbl acc">Posture set · what you are aiming for</span>
@@ -116,6 +146,11 @@
       <canvas class="chart" id="cChart" height="150"></canvas>
     </div>
     <div class="card">
+      <h3>Nose congestion</h3>
+      <p class="sub">Lower is clearer. If the spray is working this trends down over the first two to three weeks.</p>
+      <canvas class="chart" id="nChart" height="150"></canvas>
+    </div>
+    <div class="card">
       <h3>Consistency</h3>
       <p class="sub">A day counts when you complete at least four of the six daily tasks. Last 8 weeks.</p>
       <canvas class="chart" id="hChart" height="110"></canvas>
@@ -139,7 +174,26 @@
       <span class="lbl acc">Monthly photo</span>
       <div id="tiltDia"></div>
       <p class="sub">Same spot, same side window light, 6–8 feet back, 2× zoom, rear camera, lips closed. Head tilt is what ruins these — a raised chin fakes a sharper jaw and makes every measurement wrong.</p>
-      <div class="row"><label class="fbtn" for="pIn">Add photo</label><input type="file" id="pIn" accept="image/*"><span class="sub" id="pMsg"></span></div>
+      <div class="row">
+        <button class="primary" id="camOpen">Open camera</button>
+        <label class="fbtn" for="pIn">Choose file</label>
+        <input type="file" id="pIn" accept="image/*">
+        <span class="sub" id="pMsg"></span>
+      </div>
+      <div id="camPanel" class="hide">
+        <p class="sub" id="camHint"></p>
+        <div class="camstage">
+          <video id="cam" playsinline muted></video>
+          <img id="camGhost" alt="">
+          <div class="camline"></div>
+        </div>
+        <div class="row">
+          <label class="lbl" for="ghostOp">Ghost</label>
+          <input type="range" id="ghostOp" min="0" max="80" value="35">
+          <button class="primary" id="camShot">Capture</button>
+          <button class="ghost" id="camClose">Close</button>
+        </div>
+      </div>
     </div>
     <div class="card">
       <h3>Timeline</h3>
@@ -182,6 +236,18 @@
       <div class="row"><button class="primary" id="quizDone">Save score</button><button class="ghost" id="quizCancel">Cancel</button></div>
     </div>
     <div class="alert locked" id="nightLock"></div>
+    <div class="card">
+      <h3>Cephalometric numbers</h3>
+      <p class="sub">From your orthodontic records — the lateral X-ray report. These are the real answer to "is my jaw recessed", and unlike a photo they measure bone.</p>
+      <div class="row">
+        <label class="lbl" for="sna">SNA</label><input type="number" id="sna" step="0.1" inputmode="decimal">
+        <label class="lbl" for="snb">SNB</label><input type="number" id="snb" step="0.1" inputmode="decimal">
+        <label class="lbl" for="anb">ANB</label><input type="number" id="anb" step="0.1" inputmode="decimal">
+        <button class="primary" id="cephSave">Save</button>
+      </div>
+      <div id="cephOut"></div>
+    </div>
+
     <div class="card">
       <h3>Appointments</h3>
       <div class="tasks" id="appts"></div>

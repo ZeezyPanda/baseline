@@ -41,6 +41,13 @@ var LM=[["Tragion","The small notch just in front of your ear canal."],
  ["Cervical point","The deepest crease where the underside of your chin meets your neck."],
  ["Neck point","A point on the front of your neck, level with your Adam's apple."],
  ["Gonion","The corner of your jaw, below and in front of your earlobe."]];
+var PROTEIN_TARGET=145;
+var FOODS=[
+ ["Chicken breast","100g",31],["3 eggs","",18],["Greek yogurt","170g",17],["Whey scoop","",25],
+ ["Cottage cheese","½ cup",14],["Tuna tin","",25],["Lean beef","100g",26],["Milk","250ml",8],
+ ["Tofu","100g",12],["Edamame","100g",11]];
+var CONG=["Clear","Slightly blocked","Blocked","Can't breathe through it"];
+var SPRAY_DAYS=14;
 var S=null;
 
 /* ---------- diagrams ---------- */
@@ -159,7 +166,23 @@ function load(){
   if(typeof S.sleepClear!=="boolean")S.sleepClear=false;
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true;}catch(e){msg("ioMsg","Storage is full. Export a backup, then remove some photos.");return false;}}
-function day(k){k=k||td();if(!S.days[k])S.days[k]={pcFix:0,pcOk:0};var d=S.days[k];if(d.pcFix==null)d.pcFix=0;if(d.pcOk==null)d.pcOk=0;return d;}
+function day(k){k=k||td();if(!S.days[k])S.days[k]={pcFix:0,pcOk:0};var d=S.days[k];
+  if(d.pcFix==null)d.pcFix=0;if(d.pcOk==null)d.pcOk=0;
+  if(d.prot==null)d.prot=0;if(!d.protLog)d.protLog=[];
+  return d;}
+
+/* Consecutive days the spray was actually taken, counting back from today.
+   Today not being ticked yet does not break the run. */
+function sprayStreak(){
+  var n=0,dt=new Date();
+  for(var i=0;i<400;i++){
+    var k=td(dt),r=S.days[k];
+    if(i===0&&(!r||!r.spray)){dt.setDate(dt.getDate()-1);continue;}
+    if(r&&r.spray)n++;else break;
+    dt.setDate(dt.getDate()-1);
+  }
+  return n;
+}
 function dc(d){var n=0;for(var i=0;i<TASKS.length;i++)if(d[TASKS[i].id])n++;return n;}
 function wk(){return Math.floor(db(S.start,td())/7)+1;}
 function streak(){var n=0,d=new Date();for(var i=0;i<400;i++){var k=td(d),r=S.days[k];
@@ -204,6 +227,8 @@ function renderToday(){
     if(i<w)b.className="on";else if(i===w)b.className="now";TL.appendChild(b);}
   document.getElementById("postureDia").innerHTML=postureDia();
   document.getElementById("postureImg").innerHTML=postureImg();
+  renderSpray(d);
+  renderProtein(d);
 
   var H=document.getElementById("stats");H.innerHTML="";
   H.appendChild(stat("Tasks",dc(d)+"/6","today"));
@@ -327,6 +352,65 @@ document.getElementById("wSave").addEventListener("click",function(){
 function fit(c,h){var r=Math.min(window.devicePixelRatio||1,2),w=c.clientWidth||480;
   c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext("2d");x.setTransform(r,0,0,r,0,0);return{x:x,w:w,h:h};}
 function noData(g,t){g.x.fillStyle=cv("--muted");g.x.font="12px sans-serif";g.x.fillText(t,10,g.h/2);}
+/* ---------- spray streak + congestion ---------- */
+function renderSpray(d){
+  var n=sprayStreak();
+  document.getElementById("sprayN").textContent=n;
+  document.getElementById("sprayOf").textContent=n>=SPRAY_DAYS?"days straight":"of "+SPRAY_DAYS+" needed";
+  document.getElementById("sprayBar").style.width=Math.min(100,n/SPRAY_DAYS*100)+"%";
+  var m=document.getElementById("sprayMsg");
+  if(n===0)m.textContent="A nasal steroid needs about two weeks of unbroken daily use before it does anything. The count restarts whenever you miss a day.";
+  else if(n<SPRAY_DAYS)m.textContent=(SPRAY_DAYS-n)+" more days before you can judge whether it works. Miss one and this resets.";
+  else m.textContent="You have given it a fair trial. If your nose is still blocked, that is an ENT question rather than an allergy one.";
+
+  var O=document.getElementById("congOpts");O.innerHTML="";
+  CONG.forEach(function(label,i){
+    var b=el("button","opt",String(i));
+    b.title=label;b.setAttribute("aria-label",label);
+    b.dataset.on=(d.cong===i)?"1":"0";
+    b.addEventListener("click",function(){d.cong=(d.cong===i)?null:i;save();renderToday();});
+    O.appendChild(b);
+  });
+  var cap=el("span","sub",d.cong!=null?CONG[d.cong]:"0 clear · 3 fully blocked");
+  O.appendChild(cap);
+}
+
+/* ---------- protein ---------- */
+function renderProtein(d){
+  document.getElementById("protN").textContent=d.prot;
+  document.getElementById("protBar").style.width=Math.min(100,d.prot/PROTEIN_TARGET*100)+"%";
+  document.getElementById("protUndo").disabled=!d.protLog.length;
+  var Q=document.getElementById("protQuick");
+  if(!Q.childElementCount){
+    FOODS.forEach(function(f){
+      var b=el("button");
+      b.appendChild(el("span",null,f[0]+(f[1]?" · "+f[1]:"")));
+      var g=document.createElement("b");g.textContent=f[2]+"g";b.appendChild(g);
+      b.addEventListener("click",function(){addProtein(f[2]);});
+      Q.appendChild(b);
+    });
+  }
+}
+function addProtein(g){
+  if(!isFinite(g)||g<=0)return;
+  var d=day();
+  d.prot+=g;d.protLog.push(g);
+  if(d.prot>=PROTEIN_TARGET)d.protein=true;
+  save();renderToday();
+}
+document.getElementById("protAdd").addEventListener("click",function(){
+  var v=parseInt(document.getElementById("protIn").value,10);
+  if(!isFinite(v)||v<=0||v>300){msg("protMsg","Enter grams of protein.");return;}
+  document.getElementById("protIn").value="";addProtein(v);
+});
+document.getElementById("protUndo").addEventListener("click",function(){
+  var d=day();
+  if(!d.protLog.length)return;
+  d.prot=Math.max(0,d.prot-d.protLog.pop());
+  if(d.prot<PROTEIN_TARGET)d.protein=false;
+  save();renderToday();
+});
+
 function charts(){
   var P=document.getElementById("pStats");P.innerHTML="";
   var a=avg7(),f=S.weights.length?S.weights[0].w:null;
@@ -356,6 +440,9 @@ function charts(){
   }
   bars("rChart",150,ratioSeries(),"%","Log posture check-ins to see the ratio.",100);
   bars("cChart",150,S.cp.map(function(p){return{d:p.d,v:p.s};}),"s","No control pause tests yet.",0);
+  var cong=[];Object.keys(S.days).sort().forEach(function(k){
+    if(S.days[k].cong!=null)cong.push({d:k,v:S.days[k].cong});});
+  bars("nChart",150,cong,"","Rate your nose on the Today tab to see this.",3);
   heat();
 }
 function ratioSeries(){
@@ -408,6 +495,56 @@ document.getElementById("pIn").addEventListener("change",function(e){
     if(save())msg("pMsg","Saved.");gallery();renderToday();});
   e.target.value="";
 });
+/* ---------- camera with alignment ghost ---------- */
+var camStream=null;
+function camHintText(){
+  return S.photos.length
+    ? "Line your head up with the faded previous photo before you shoot. Matching the tilt is what makes month-to-month comparable."
+    : "No previous photo to line up against yet — this one becomes the reference. Head level, lips closed, side window light.";
+}
+document.getElementById("camOpen").addEventListener("click",function(){
+  var panel=document.getElementById("camPanel");
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    msg("pMsg","No camera access here — use Choose file.");return;
+  }
+  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280}},audio:false})
+   .then(function(st){
+     camStream=st;
+     var v=document.getElementById("cam");
+     v.srcObject=st;v.play();
+     var g=document.getElementById("camGhost");
+     if(S.photos.length){g.src=S.photos[S.photos.length-1].url;g.style.display="";}
+     else g.style.display="none";
+     document.getElementById("camHint").textContent=camHintText();
+     panel.classList.remove("hide");
+   })
+   .catch(function(){msg("pMsg","Camera blocked — allow access, or use Choose file.");});
+});
+document.getElementById("ghostOp").addEventListener("input",function(){
+  document.getElementById("camGhost").style.opacity=this.value/100;
+});
+function camStop(){
+  if(camStream){camStream.getTracks().forEach(function(t){t.stop();});camStream=null;}
+  var v=document.getElementById("cam");v.srcObject=null;
+  document.getElementById("camPanel").classList.add("hide");
+}
+document.getElementById("camClose").addEventListener("click",camStop);
+document.getElementById("camShot").addEventListener("click",function(){
+  var v=document.getElementById("cam");
+  if(!v.videoWidth){msg("pMsg","Camera not ready yet.");return;}
+  // Crop the frame to the 3:4 window actually shown, so what you saw is what you get.
+  var vw=v.videoWidth,vh=v.videoHeight,want=3/4,have=vw/vh,sx=0,sy=0,sw=vw,sh=vh;
+  if(have>want){sw=Math.round(vh*want);sx=Math.round((vw-sw)/2);}
+  else{sh=Math.round(vw/want);sy=Math.round((vh-sh)/2);}
+  var outW=620,outH=Math.round(outW/want);
+  var c=document.createElement("canvas");c.width=outW;c.height=outH;
+  c.getContext("2d").drawImage(v,sx,sy,sw,sh,0,0,outW,outH);
+  S.photos.push({d:td(),url:c.toDataURL("image/jpeg",.72)});
+  S.photos.sort(function(a,b){return a.d<b.d?-1:1;});
+  if(save())msg("pMsg","Captured.");
+  camStop();gallery();renderToday();
+});
+
 var sel=[];
 function gallery(){
   var G=document.getElementById("gallery");G.innerHTML="";
@@ -570,6 +707,44 @@ document.getElementById("quizDone").addEventListener("click",function(){
   document.getElementById("quizBox").classList.add("hide");
   renderPlan();renderToday();
 });
+/* ---------- cephalometric numbers ---------- */
+document.getElementById("cephSave").addEventListener("click",function(){
+  function v(id){var n=parseFloat(document.getElementById(id).value);return isFinite(n)?n:null;}
+  var sna=v("sna"),snb=v("snb"),anb=v("anb");
+  if(sna===null&&snb===null&&anb===null)return;
+  S.ceph={sna:sna,snb:snb,anb:anb,d:td()};save();renderCeph();
+});
+function renderCeph(){
+  var O=document.getElementById("cephOut");O.innerHTML="";
+  var c=S.ceph;
+  if(!c){
+    O.appendChild(el("p","sub","Not entered yet. Ask whoever fitted your retainer for the pre-treatment cephalometric analysis — it already exists in your file."));
+    return;
+  }
+  ["sna","snb","anb"].forEach(function(k){var i=document.getElementById(k);if(c[k]!=null)i.value=c[k];});
+  var row=el("div","cephrow");
+  [["SNA",c.sna,"82 ± 2"],["SNB",c.snb,"80 ± 2"],["ANB",c.anb,"2–4"]].forEach(function(p){
+    var m=el("div","m");m.appendChild(el("span","k",p[0]));
+    m.appendChild(el("span","v",p[1]!=null?p[1]+"°":"—"));
+    m.appendChild(el("span","sub","norm "+p[2]));row.appendChild(m);
+  });
+  O.appendChild(row);
+  var out=[];
+  if(c.sna!=null)out.push(c.sna<80
+    ? "<strong>SNA "+c.sna+"° — upper jaw is retruded.</strong> This is the pattern that produces an underbite without the lower jaw being large, and it is the one that narrows the nasal airway."
+    : (c.sna>84?"<strong>SNA "+c.sna+"° — upper jaw sits forward of average.</strong>":"<strong>SNA "+c.sna+"° — upper jaw is normally positioned.</strong>"));
+  if(c.snb!=null)out.push(c.snb<77
+    ? "<strong>SNB "+c.snb+"° — lower jaw is genuinely recessed.</strong> This is the one case where 'recessed jaw' is the right description."
+    : (c.snb>83?"<strong>SNB "+c.snb+"° — lower jaw sits forward of average.</strong>":"<strong>SNB "+c.snb+"° — lower jaw is normally positioned.</strong> Your jaw is not recessed."));
+  if(c.anb!=null){
+    if(c.anb<0)out.push("<strong>ANB "+c.anb+"° — skeletal Class III.</strong> Consistent with the underbite you were treated for. Combined with the SNA above, this says the problem is the upper jaw, not the lower.");
+    else if(c.anb>5)out.push("<strong>ANB "+c.anb+"° — skeletal Class II.</strong> The upper jaw sits well ahead of the lower.");
+    else out.push("<strong>ANB "+c.anb+"° — normal skeletal relationship.</strong>");
+  }
+  out.push("<span style='color:var(--muted)'>Recorded "+fm(c.d)+". These come from an X-ray and describe bone, so they override anything the photo measurement suggests.</span>");
+  out.forEach(function(t){var p=el("p","sub");p.innerHTML=t;p.style.marginTop=".4rem";O.appendChild(p);});
+}
+
 function renderPlan(){
   var L=document.getElementById("scoreLine"),bits=[];
   if(S.screen.sb)bits.push("STOP-BANG "+S.screen.sb.score+"/8 ("+fm(S.screen.sb.d)+")");
@@ -657,7 +832,7 @@ function all(){
   document.getElementById("tiltDia").innerHTML=tiltDia();
   document.getElementById("lmDia").innerHTML=landmarkDia();
   document.getElementById("anatDia").innerHTML=anatomyDia();
-  renderToday();renderPlan();renderMeas();renderExList();
+  renderToday();renderPlan();renderCeph();renderMeas();renderExList();
 }
 load();all();
 })();
